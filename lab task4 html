@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Cube View</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      overflow: hidden;
+      background: #ededed;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+  </style>
+</head>
+
+<body>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
+    }
+  }
+  </script>
+
+  <script type="module">
+    import * as THREE from "three";
+
+    // Scene
+    const world = new THREE.Scene();
+    world.background = new THREE.Color("#eeeeee");
+
+    // Camera
+    const viewCamera = new THREE.PerspectiveCamera(
+      70,
+      window.innerWidth / window.innerHeight,
+      0.1,
+      500
+    );
+
+    viewCamera.position.x = 1.5;
+    viewCamera.position.y = 1.5;
+    viewCamera.position.z = 2;
+
+    viewCamera.lookAt(new THREE.Vector3(0, 0, 0));
+
+    // Renderer
+    const canvasRenderer = new THREE.WebGLRenderer({
+      antialias: true
+    });
+
+    canvasRenderer.setPixelRatio(window.devicePixelRatio);
+    canvasRenderer.setSize(window.innerWidth, window.innerHeight);
+
+    document.body.appendChild(canvasRenderer.domElement);
+
+    // Cube
+    const cubeShape = new THREE.BoxGeometry(1, 1, 1);
+
+    const cubeMaterial = new THREE.MeshStandardMaterial({
+      color: "#5C4033",
+      roughness: 0.5
+    });
+
+    const brownCube = new THREE.Mesh(cubeShape, cubeMaterial);
+
+    world.add(brownCube);
+
+    // Lights
+    const softLight = new THREE.AmbientLight(0xffffff, 0.6);
+    world.add(softLight);
+
+    const sunLight = new THREE.DirectionalLight(0xffffff, 1.5);
+    sunLight.position.set(2, 4, 3);
+
+    world.add(sunLight);
+
+    // Draw Scene
+    const drawScene = () => {
+      canvasRenderer.render(world, viewCamera);
+    };
+
+    drawScene();
+
+    // Responsive Resize
+    window.addEventListener("resize", () => {
+
+      viewCamera.aspect = window.innerWidth / window.innerHeight;
+      viewCamera.updateProjectionMatrix();
+
+      canvasRenderer.setSize(
+        window.innerWidth,
+        window.innerHeight
+      );
+
+      drawScene();
+    });
+
+  </script>
+
+</body>
+</html>
